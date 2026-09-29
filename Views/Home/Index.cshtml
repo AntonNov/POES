@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4 fw-bold">
+        <i class="bi bi-cpu text-primary"></i> Стабилизаторы напряжения
+    </h1>
+    <p class="lead text-muted mt-3">
+        Лабораторная работа ПОЭС — Вариант 19: Стабилизатор напряжения (линейный)
+    </p>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 border-secondary">
+            <div class="card-body text-center">
+                <i class="bi bi-list-table display-4 text-info"></i>
+                <h4 class="mt-3">Каталог</h4>
+                <p class="text-muted">Просмотр всех моделей линейных стабилизаторов напряжения</p>
+                <a asp-controller="Regulators" asp-action="Index" class="btn btn-outline-info">
+                    <i class="bi bi-arrow-right"></i> Перейти к каталогу
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-secondary">
+            <div class="card-body text-center">
+                <i class="bi bi-bar-chart-line display-4 text-success"></i>
+                <h4 class="mt-3">Графики</h4>
+                <p class="text-muted">Визуализация характеристик стабилизаторов с помощью Chart.js</p>
+                <a asp-controller="Charts" asp-action="Index" class="btn btn-outline-success">
+                    <i class="bi bi-bar-chart-line"></i> Смотреть графики
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-secondary">
+            <div class="card-body text-center">
+                <i class="bi bi-database display-4 text-warning"></i>
+                <h4 class="mt-3">Данные</h4>
+                <p class="text-muted">База данных SQLite с 36 моделями реальных стабилизаторов</p>
+                <a asp-controller="Regulators" asp-action="Index" class="btn btn-outline-warning">
+                    <i class="bi bi-table"></i> Таблица данных
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-secondary mb-5">
+    <div class="card-header">
+        <h5><i class="bi bi-info-circle"></i> О проекте</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-info">Характеристики прибора (Вариант 19)</h6>
+                <table class="table table-sm table-borderless">
+                    <tr><td class="text-muted">Выходное напряжение:</td><td>1.2 — 24.0 В</td></tr>
+                    <tr><td class="text-muted">Максимальный выходной ток:</td><td>0.1 — 5.0 А</td></tr>
+                    <tr><td class="text-muted">Падение напряжения:</td><td>0.2 — 2.0 В</td></tr>
+                    <tr><td class="text-muted">Диапазон входного напряжения:</td><td>3.0 — 36.0 В</td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-success">Реализованный функционал</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle-fill text-success"></i> База данных SQLite (36 записей)</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Сортировка по столбцам</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Добавление / удаление записей</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Аутентификация (Admin/User)</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> 4 типа графиков (Chart.js)</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Адаптивный дизайн (Bootstrap 5)</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Валидация данных</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Пагинация</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Авторы -->
+<div class="card border-secondary mb-5" id="authors">
+    <div class="card-header">
+        <h5><i class="bi bi-people"></i> Авторы</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="~/images/avatar1.jpg" alt="Фото Антона Новикова" class="rounded-circle img-thumbnail" style="width: 90px; height: 90px; object-fit: cover;" />
+                    <div>
+                        <h5 class="mb-0">Антон Новиков</h5>
+                        <p class="text-muted mb-1">Студент группы <em>310201</em></p>
+                        <span class="badge text-bg-secondary">Backend · БД · Развёртывание</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="~/images/avatar2.jpeg" alt="Фото Владимира Ивашкевича" class="rounded-circle img-thumbnail" style="width: 90px; height: 90px; object-fit: cover;" />
+                    <div>
+                        <h5 class="mb-0">Владимир Ивашкевич</h5>
+                        <p class="text-muted mb-1">Студент группы <em>310201</em></p>
+                        <span class="badge text-bg-secondary">Frontend · Графики · UI/UX</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,118 @@
+# Voltage Regulator App
+
+Веб-приложение для лабораторной работы по курсу ПОЭС.
+**Вариант 19: Стабилизатор напряжения (линейный).**
+
+## Используемые технологии
+
+| Технология | Назначение |
+|---|---|
+| **C# / ASP.NET Core MVC (net8.0)** | Backend, архитектура MVC (Controllers, Views, Models) |
+| **Entity Framework Core 8.0** | ORM для работы с базой данных |
+| **SQLite** (`Microsoft.EntityFrameworkCore.Sqlite`) | База данных — файл `VoltageRegulators.db` |
+| **ASP.NET Core Identity** | Аутентификация, хеширование паролей, роли Admin / User |
+| **Bootstrap 5.3** | Адаптивная стилизация, тёмная тема |
+| **Bootstrap Icons** | Иконки кнопок |
+| **Chart.js** | Графики (doughnut, bar, line) |
+| **JavaScript (ES6)** | Загрузка данных через `fetch`, построение графиков (`wwwroot/js/charts.js`) |
+| **Razor Views (.cshtml)** | Шаблоны страниц, DataAnnotations-валидация |
+
+> Примечание: на раннем этапе использовалась MySQL (Pomelo.EntityFrameworkCore.MySql).
+> В финальной версии БД — SQLite, не требующая установки сервера.
+
+## Требования
+
+- [.NET SDK 8.0+](https://dotnet.microsoft.com/download)
+
+## Настройка
+
+Строка подключения в `appsettings.json`:
+
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Data Source=VoltageRegulators.db"
+}
+```
+
+## Запуск
+
+```bash
+cd ~/Desktop/POES
+dotnet run
+```
+
+Приложение доступно по адресу: **http://localhost:5199**
+
+Порт задан в `Properties/launchSettings.json`. Он выбран вместо стандартного 5000,
+потому что порт 5000 на macOS занят системным процессом ControlCenter (AirPlay Receiver).
+
+Для доступа с других устройств локальной сети (телефон, ноутбук) запуск в сетевом режиме:
+
+```bash
+dotnet run --launch-profile VoltageRegulatorApp-LAN
+```
+
+все устройства открывают `http://<IP-этого-Mac>:5199` и работают с одной общей базой —
+изменения на одном устройстве сразу видны на остальных.
+
+База данных `VoltageRegulators.db` создаётся и наполняется 36 записями автоматически
+при первом запуске. Заодно создаются роли и демо-аккаунты.
+
+## Учётные записи
+
+| Роль | Email | Пароль | Права |
+|---|---|---|---|
+| **Admin** | `admin@regulators.com` | `Admin123!` | Полный доступ: просмотр, добавление, редактирование, удаление |
+| **User** | `user@regulators.com` | `User123!` | Только просмотр данных |
+
+## Функционал
+
+- Таблица всех стабилизаторов с сортировкой по столбцам, поиском и пагинацией — `/Regulators`
+- 4 графика (Chart.js) — `/Charts`
+  - Доля моделей по семействам (дырчатая диаграмма)
+  - Распределение по выходному напряжению (гистограмма)
+  - Средний максимальный выходной ток по семействам (столбчатая)
+  - КПД в зависимости от выходного напряжения (точечная + линия)
+- Добавление / редактирование / удаление записей (только Admin)
+- Валидация данных (диапазоны: напряжение 1.2–24 В, ток 0.1–5 А, падение 0.2–2 В, вход 3–36 В; + проверка Uвх.min ≤ Uвх.max)
+- Разграничение доступа через ASP.NET Core Identity (роли Admin и User)
+
+## Структура проекта
+
+```
+POES/
+├── Controllers/
+│   ├── HomeController.cs
+│   ├── RegulatorsController.cs
+│   ├── ChartsController.cs
+│   └── AccountController.cs
+├── Models/
+│   ├── LinearRegulator.cs
+│   ├── DecimalModelBinder.cs
+│   ├── ErrorViewModel.cs
+│   └── ViewModels/
+│       ├── RegulatorCreateViewModel.cs
+│       └── RegulatorDetailsViewModel.cs
+├── Data/
+│   └── ApplicationDbContext.cs
+├── Views/
+│   ├── Home/       (Index)
+│   ├── Regulators/ (Index, Create, Edit, Delete, Details)
+│   ├── Charts/     (Index)
+│   ├── Account/    (Login, Register, AccessDenied)
+│   └── Shared/     (_Layout, _LoginPartial, Error, _ValidationScriptsPartial)
+├── wwwroot/
+│   ├── css/site.css
+│   ├── js/charts.js
+│   └── images/     (фото авторов)
+├── Program.cs
+├── appsettings.json
+├── seed_data.sql
+└── VoltageRegulatorApp.csproj
+```
+
+## SQL-скрипт
+
+В файле `seed_data.sql` — альтернативный SQL для создания таблицы и наполнения
+данными (36 записей). Приложение использует `ApplicationDbContext` и `EnsureCreated()`
+для автоматического создания БД при запуске.

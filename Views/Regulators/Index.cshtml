@@ -1,0 +1,151 @@
+@model List<VoltageRegulatorApp.Models.LinearRegulator>
+@{
+    ViewData["Title"] = "Стабилизаторы";
+}
+
+<h2 class="mb-4">
+    <i class="bi bi-list-table"></i> Каталог стабилизаторов
+</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Search and Actions -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <form asp-action="Index" method="get">
+            <input type="hidden" name="sortOrder" value="@ViewData["CurrentSort"]" />
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="searchString" class="form-control" placeholder="Поиск по названию..."
+                       value="@ViewData["CurrentFilter"]" />
+                <button type="submit" class="btn btn-primary">Найти</button>
+                @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+                }
+            </div>
+        </form>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-controller="Charts" asp-action="Index" class="btn btn-outline-success me-2">
+            <i class="bi bi-bar-chart-line"></i> Графики
+        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Добавить стабилизатор
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Table -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover" id="regulatorsTable">
+        <thead class="table-dark">
+            <tr>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["NameSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        Название <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["OutputVoltageSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        Вых. напряжение, В <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["MaxCurrentSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        Макс. ток, А <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["DropoutVoltageSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        Падение, В <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["InputVoltageMinSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        Вход min, В <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["InputVoltageMaxSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        Вход max, В <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["EfficiencySort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        КПД, % <i class="bi bi-arrow-down-up"></i>
+                    </a>
+                </th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.RegulatorName</td>
+                    <td>@item.OutputVoltage.ToString("F2")</td>
+                    <td>@item.MaxOutputCurrent.ToString("F2")</td>
+                    <td>@item.DropoutVoltage.ToString("F2")</td>
+                    <td>@item.InputVoltageMin.ToString("F2")</td>
+                    <td>@item.InputVoltageMax.ToString("F2")</td>
+                    <td>
+                        <span class="@(item.Efficiency > 50 ? "text-success" : item.Efficiency > 30 ? "text-warning" : "text-danger")">
+                            @item.Efficiency.ToString("F1")%
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Подробнее">
+                            <i class="bi bi-info-circle"></i>
+                        </a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Редактировать">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-search"></i> По запросу ничего не найдено.
+    </div>
+}
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-sortOrder="@ViewData["CurrentSort"]"
+                       asp-route-searchString="@ViewData["CurrentFilter"]">
+                        @i
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

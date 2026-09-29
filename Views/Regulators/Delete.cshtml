@@ -1,0 +1,50 @@
+@model VoltageRegulatorApp.Models.ViewModels.RegulatorDetailsViewModel
+@{
+    ViewData["Title"] = "Удалить стабилизатор";
+}
+
+<h2 class="mb-4">
+    <i class="bi bi-trash text-danger"></i> Удаление стабилизатора
+</h2>
+
+<div class="row">
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Подтвердите удаление</h5>
+            </div>
+            <div class="card-body">
+                <p>Вы уверены, что хотите удалить стабилизатор?</p>
+                <table class="table table-borderless mb-3">
+                    <tr>
+                        <td class="text-muted fw-semibold">Название:</td>
+                        <td>@Model.RegulatorName</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Вых. напряжение:</td>
+                        <td>@Model.OutputVoltage.ToString("F2") В</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Макс. ток:</td>
+                        <td>@Model.MaxOutputCurrent.ToString("F2") А</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">КПД:</td>
+                        <td>@Model.Efficiency.ToString("F1")%</td>
+                    </tr>
+                </table>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

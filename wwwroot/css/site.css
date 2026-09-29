@@ -1,0 +1,79 @@
+/* Voltage Regulator App Styles */
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.table thead a {
+    color: #dee2e6;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.table thead a:hover {
+    color: #6ea8fe;
+}
+
+.table tbody tr {
+    transition: background-color 0.15s;
+}
+
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-brand {
+    font-size: 1.1rem;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.display-4 {
+    font-size: 2.2rem;
+}
+
+.display-4.text-info,
+.display-4.text-success,
+.display-4.text-warning {
+    font-size: 2.5rem;
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.85rem;
+    }
+
+    .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Smooth alerts */
+.alert {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Canvas height fix */
+canvas {
+    max-height: 300px;
+}

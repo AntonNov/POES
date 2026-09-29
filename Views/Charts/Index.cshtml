@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Графики";
+}
+
+<h2 class="mb-4">
+    <i class="bi bi-bar-chart-line"></i> Графики
+</h2>
+
+<p class="text-muted mb-4">
+    Визуализация характеристик линейных стабилизаторов. Данные обновляются автоматически при изменении таблицы.
+</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Доля моделей по семействам</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chart1" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Распределение по выходному напряжению</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chart2" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Средний максимальный выходной ток по семействам</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chart3" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up-arrow"></i> КПД в зависимости от выходного напряжения</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chart4" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a asp-controller="Regulators" asp-action="Index" class="btn btn-outline-info">
+        <i class="bi bi-list-table"></i> Перейти к таблице данных
+    </a>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/charts.js"></script>
+}
