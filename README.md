@@ -96,20 +96,37 @@ POES/
 ├── Data/
 │   └── ApplicationDbContext.cs
 ├── Views/
-│   ├── Home/       (Index)
+│   ├── _ViewImports.cshtml
+│   ├── _ViewStart.cshtml
+│   ├── Home/       (Index, Privacy)
 │   ├── Regulators/ (Index, Create, Edit, Delete, Details)
 │   ├── Charts/     (Index)
 │   ├── Account/    (Login, Register, AccessDenied)
-│   └── Shared/     (_Layout, _LoginPartial, Error, _ValidationScriptsPartial)
+│   └── Shared/     (_Layout, _LoginPartial, Error, _ValidationScriptsPartial, _Layout.cshtml.css)
 ├── wwwroot/
 │   ├── css/site.css
-│   ├── js/charts.js
-│   └── images/     (фото авторов)
+│   ├── js/         (charts.js, site.js)
+│   ├── images/     (avatar1.jpg, avatar2.jpeg — фото авторов)
+│   ├── lib/        (bootstrap 5.1.0, jquery 3.6.0, jquery-validation,
+│   │                jquery-validation-unobtrusive — вендоренные библиотеки)
+│   └── favicon.ico
+├── Properties/
+│   └── launchSettings.json
 ├── Program.cs
 ├── appsettings.json
 ├── seed_data.sql
-└── VoltageRegulatorApp.csproj
+├── VoltageRegulatorApp.csproj
+└── README.md
 ```
+
+`bin/` и `obj/` в дереве не показаны — они генерируются при сборке и исключены в `.gitignore`.
+
+Замечание: `wwwroot/lib/` — это шаблонная вендоренная копия Bootstrap 5.1.0,
+оставшаяся от Visual Studio. Приложение подключает Bootstrap 5.3.2 с CDN,
+поэтому содержимое `lib/` фактически не используется (см. `Views/Shared/_Layout.cshtml`).
+Файлы `Views/Home/Privacy.cshtml`, `wwwroot/js/site.js`,
+`Views/Shared/_Layout.cshtml.css` — тоже остатки шаблона, они не подключены
+ни в одном представлении.
 
 ## SQL-скрипт
 
