@@ -4,32 +4,98 @@ using Microsoft.EntityFrameworkCore;
 using VoltageRegulatorApp.Data;
 using VoltageRegulatorApp.Models;
 using VoltageRegulatorApp.Models.ViewModels;
+using VoltageRegulatorApp.Services;
 
 namespace VoltageRegulatorApp.Controllers;
 
 public class RegulatorsController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IRegulatorExporter _exporter;
 
-    public RegulatorsController(ApplicationDbContext context)
+    public RegulatorsController(ApplicationDbContext context, IRegulatorExporter exporter)
     {
         _context = context;
+        _exporter = exporter;
     }
 
     private const int PageSize = 10;
 
     [Authorize(Roles = "Admin,User")]
-    public async Task<IActionResult> Index(string sortOrder, string searchString, int page = 1)
+    public async Task<IActionResult> Index([FromQuery] RegulatorFilter filter, int page = 1)
     {
         // SQLite не поддерживает сортировку по DECIMAL (хранит как TEXT),
         // поэтому загружаем данные и фильтруем/сортируем в памяти.
         var list = await _context.LinearRegulators.AsNoTracking().ToListAsync();
 
-        if (!string.IsNullOrEmpty(searchString))
+        list = ApplyFilter(list, filter);
+        var sorted = Sort(list, filter.SortOrder);
+        var sortOrder = filter.SortOrder;
+
+        int totalItems = sorted.Count();
+        int totalPages = totalItems == 0 ? 1 : (int)Math.Ceiling(totalItems / (double)PageSize);
+        page = Math.Clamp(page, 1, totalPages);
+
+        var model = new RegulatorIndexViewModel
         {
-            list = list.Where(s => s.RegulatorName.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+            Regulators = sorted.Skip((page - 1) * PageSize).Take(PageSize).ToList(),
+            Filter = filter,
+            CurrentPage = page,
+            TotalPages = totalPages,
+            NameSort = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "",
+            OutputVoltageSort = sortOrder == "OutputVoltage" ? "OutputVoltage_desc" : "OutputVoltage",
+            MaxCurrentSort = sortOrder == "MaxCurrent" ? "MaxCurrent_desc" : "MaxCurrent",
+            DropoutVoltageSort = sortOrder == "DropoutVoltage" ? "DropoutVoltage_desc" : "DropoutVoltage",
+            InputVoltageMinSort = sortOrder == "InputVoltageMin" ? "InputVoltageMin_desc" : "InputVoltageMin",
+            InputVoltageMaxSort = sortOrder == "InputVoltageMax" ? "InputVoltageMax_desc" : "InputVoltageMax",
+            EfficiencySort = sortOrder == "Efficiency" ? "Efficiency_desc" : "Efficiency"
+        };
+
+        return View(model);
+    }
+
+    [Authorize(Roles = "Admin,User")]
+    public async Task<IActionResult> ExportCsv([FromQuery] RegulatorFilter filter)
+    {
+        var list = Sort(ApplyFilter(await _context.LinearRegulators.AsNoTracking().ToListAsync(), filter), filter.SortOrder);
+        var bytes = _exporter.ToCsv(list);
+        return File(bytes, "text/csv; charset=utf-8", $"regulators_{DateTime.Now:yyyyMMdd_HHmm}.csv");
+    }
+
+    [Authorize(Roles = "Admin,User")]
+    public async Task<IActionResult> ExportExcel([FromQuery] RegulatorFilter filter)
+    {
+        var list = Sort(ApplyFilter(await _context.LinearRegulators.AsNoTracking().ToListAsync(), filter), filter.SortOrder);
+        var bytes = _exporter.ToExcel(list);
+        return File(bytes,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"regulators_{DateTime.Now:yyyyMMdd_HHmm}.xlsx");
+    }
+
+    private static List<LinearRegulator> ApplyFilter(List<LinearRegulator> list, RegulatorFilter filter)
+    {
+        if (!string.IsNullOrWhiteSpace(filter.SearchString))
+        {
+            list = list.Where(s => s.RegulatorName.Contains(filter.SearchString, StringComparison.OrdinalIgnoreCase)).ToList();
         }
 
+        if (filter.OutputVoltageMin is { } ovMin) list = list.Where(s => s.OutputVoltage >= ovMin).ToList();
+        if (filter.OutputVoltageMax is { } ovMax) list = list.Where(s => s.OutputVoltage <= ovMax).ToList();
+
+        if (filter.MaxCurrentMin is { } icMin) list = list.Where(s => s.MaxOutputCurrent >= icMin).ToList();
+        if (filter.MaxCurrentMax is { } icMax) list = list.Where(s => s.MaxOutputCurrent <= icMax).ToList();
+
+        if (filter.DropoutMin is { } dMin) list = list.Where(s => s.DropoutVoltage >= dMin).ToList();
+        if (filter.DropoutMax is { } dMax) list = list.Where(s => s.DropoutVoltage <= dMax).ToList();
+
+        if (filter.InputVoltageMin is { } inMin) list = list.Where(s => s.InputVoltageMin >= inMin).ToList();
+        if (filter.InputVoltageMax is { } inMax) list = list.Where(s => s.InputVoltageMax <= inMax).ToList();
+
+        return list;
+    }
+
+    private static List<LinearRegulator> Sort(List<LinearRegulator> list, string? sortOrder)
+    {
         IEnumerable<LinearRegulator> sorted = sortOrder switch
         {
             "name_desc" => list.OrderByDescending(s => s.RegulatorName),
@@ -48,27 +114,7 @@ public class RegulatorsController : Controller
             _ => list.OrderBy(s => s.RegulatorName)
         };
 
-        int totalItems = sorted.Count();
-        int totalPages = totalItems == 0 ? 1 : (int)Math.Ceiling(totalItems / (double)PageSize);
-        page = Math.Clamp(page, 1, totalPages);
-
-        var model = new RegulatorIndexViewModel
-        {
-            Regulators = sorted.Skip((page - 1) * PageSize).Take(PageSize).ToList(),
-            CurrentPage = page,
-            TotalPages = totalPages,
-            CurrentSort = sortOrder,
-            CurrentFilter = searchString,
-            NameSort = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "",
-            OutputVoltageSort = sortOrder == "OutputVoltage" ? "OutputVoltage_desc" : "OutputVoltage",
-            MaxCurrentSort = sortOrder == "MaxCurrent" ? "MaxCurrent_desc" : "MaxCurrent",
-            DropoutVoltageSort = sortOrder == "DropoutVoltage" ? "DropoutVoltage_desc" : "DropoutVoltage",
-            InputVoltageMinSort = sortOrder == "InputVoltageMin" ? "InputVoltageMin_desc" : "InputVoltageMin",
-            InputVoltageMaxSort = sortOrder == "InputVoltageMax" ? "InputVoltageMax_desc" : "InputVoltageMax",
-            EfficiencySort = sortOrder == "Efficiency" ? "Efficiency_desc" : "Efficiency"
-        };
-
-        return View(model);
+        return sorted.ToList();
     }
 
     [Authorize(Roles = "Admin")]

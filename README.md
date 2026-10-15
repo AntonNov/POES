@@ -14,7 +14,9 @@
 | **Bootstrap 5.3** | Адаптивная стилизация, тёмная тема |
 | **Bootstrap Icons** | Иконки кнопок |
 | **Chart.js** | Графики (doughnut, bar, line) |
-| **JavaScript (ES6)** | Загрузка данных через `fetch`, построение графиков (`wwwroot/js/charts.js`) |
+| **SignalR** | Дашборд мониторинга в реальном времени (имитация датчиков) |
+| **ClosedXML** | Экспорт данных в Excel (.xlsx) |
+| **JavaScript (ES6)** | Загрузка данных через `fetch`, графики, SignalR-клиент (`wwwroot/js/`) |
 | **Razor Views (.cshtml)** | Шаблоны страниц, DataAnnotations-валидация |
 
 > Примечание: на раннем этапе использовалась MySQL (Pomelo.EntityFrameworkCore.MySql).
@@ -96,9 +98,12 @@ dotnet ef database update
   - Распределение по выходному напряжению (гистограмма)
   - Средний максимальный выходной ток по семействам (столбчатая)
   - КПД в зависимости от выходного напряжения (точечная + линия)
+- Фильтрация по нескольким параметрам одновременно (диапазоны Uвых, тока, падения, входа) + поиск и сортировка
+- Экспорт отфильтрованного списка в **CSV** и **Excel (.xlsx)**
+- Дашборд **мониторинга в реальном времени** (SignalR) — имитация датчиков, KPI, живой график, оповещения при выходе за норму — `/Monitor`
 - Добавление / редактирование / удаление записей (только Admin)
 - Валидация данных (диапазоны: напряжение 1.2–24 В, ток 0.1–5 А, падение 0.2–2 В, вход 3–36 В; + проверка Uвх.min ≤ Uвх.max)
-- Разграничение доступа через ASP.NET Core Identity (роли Admin и User)
+- Разграничение доступа через ASP.NET Core Identity (роли Admin и User), блокировка после 5 неудачных попыток входа
 
 ## Структура проекта
 
@@ -109,15 +114,24 @@ POES/
 │   ├── HomeController.cs
 │   ├── RegulatorsController.cs
 │   ├── ChartsController.cs
+│   ├── MonitorController.cs
 │   └── AccountController.cs
+├── Hubs/
+│   └── MonitoringHub.cs
+├── Services/
+│   ├── RegulatorExporter.cs          (экспорт CSV / Excel)
+│   ├── MonitoringSimulator.cs        (имитация датчиков)
+│   └── MonitoringBackgroundService.cs
 ├── Models/
 │   ├── LinearRegulator.cs
+│   ├── TelemetryReading.cs
 │   ├── DecimalModelBinder.cs
 │   ├── ErrorViewModel.cs
 │   └── ViewModels/
 │       ├── RegulatorCreateViewModel.cs
 │       ├── RegulatorDetailsViewModel.cs
 │       ├── RegulatorIndexViewModel.cs
+│       ├── RegulatorFilter.cs
 │       └── RegulatorChartData.cs
 ├── Data/
 │   ├── ApplicationDbContext.cs
@@ -130,11 +144,12 @@ POES/
 │   ├── Home/       (Index, Privacy)
 │   ├── Regulators/ (Index, Create, Edit, Delete, Details)
 │   ├── Charts/     (Index)
+│   ├── Monitor/    (Index — дашборд реального времени)
 │   ├── Account/    (Login, Register, AccessDenied)
 │   └── Shared/     (_Layout, _LoginPartial, Error, _ValidationScriptsPartial, _Layout.cshtml.css)
 ├── wwwroot/
 │   ├── css/site.css
-│   ├── js/         (charts.js, site.js)
+│   ├── js/         (charts.js, monitor.js, site.js)
 │   ├── images/     (avatar1.jpg, avatar2.jpeg — фото авторов)
 │   ├── lib/        (bootstrap 5.1.0, jquery 3.6.0, jquery-validation,
 │   │                jquery-validation-unobtrusive — вендоренные библиотеки)

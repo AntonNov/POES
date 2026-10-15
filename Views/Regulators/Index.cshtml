@@ -15,73 +15,138 @@
     </div>
 }
 
-<!-- Search and Actions -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <form asp-action="Index" method="get">
-            <input type="hidden" name="sortOrder" value="@Model.CurrentSort" />
+<form asp-action="Index" method="get" class="mb-4">
+    <input type="hidden" name="sortOrder" value="@Model.Filter.SortOrder" />
+    <div class="row g-2 align-items-center mb-2">
+        <div class="col-md-6">
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-search"></i></span>
                 <input type="text" name="searchString" class="form-control" placeholder="Поиск по названию..."
-                       value="@Model.CurrentFilter" />
+                       value="@Model.Filter.SearchString" />
                 <button type="submit" class="btn btn-primary">Найти</button>
-                @if (!string.IsNullOrEmpty(Model.CurrentFilter))
+                @if (Model.Filter.HasActiveFilters)
                 {
                     <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
                 }
             </div>
-        </form>
+        </div>
+        <div class="col-md-6 d-flex justify-content-md-end gap-2">
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#filterPanel" aria-expanded="@(Model.Filter.HasActiveFilters ? "true" : "false")">
+                <i class="bi bi-funnel"></i> Фильтры
+            </button>
+            <div class="btn-group">
+                <a asp-action="ExportCsv" asp-all-route-data="@Model.BuildRouteValues(Model.Filter.SortOrder)"
+                   class="btn btn-outline-success" title="Скачать CSV с учётом фильтров">
+                    <i class="bi bi-filetype-csv"></i> CSV
+                </a>
+                <a asp-action="ExportExcel" asp-all-route-data="@Model.BuildRouteValues(Model.Filter.SortOrder)"
+                   class="btn btn-outline-success" title="Скачать Excel с учётом фильтров">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            </div>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Добавить
+                </a>
+            }
+        </div>
     </div>
-    <div class="col-md-6 text-end">
-        <a asp-controller="Charts" asp-action="Index" class="btn btn-outline-success me-2">
-            <i class="bi bi-bar-chart-line"></i> Графики
-        </a>
-        @if (User.IsInRole("Admin"))
-        {
-            <a asp-action="Create" class="btn btn-success">
-                <i class="bi bi-plus-circle"></i> Добавить стабилизатор
-            </a>
-        }
+
+    <div class="collapse @(Model.Filter.HasActiveFilters ? "show" : "")" id="filterPanel">
+        <div class="card card-body bg-body-tertiary border-secondary-subtle">
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label small fw-semibold">Выходное напряжение, В</label>
+                    <div class="input-group input-group-sm">
+                        <input type="number" step="0.01" name="outputVoltageMin" class="form-control"
+                               placeholder="от" value="@Model.Filter.OutputVoltageMin" />
+                        <input type="number" step="0.01" name="outputVoltageMax" class="form-control"
+                               placeholder="до" value="@Model.Filter.OutputVoltageMax" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label small fw-semibold">Макс. ток, А</label>
+                    <div class="input-group input-group-sm">
+                        <input type="number" step="0.01" name="maxCurrentMin" class="form-control"
+                               placeholder="от" value="@Model.Filter.MaxCurrentMin" />
+                        <input type="number" step="0.01" name="maxCurrentMax" class="form-control"
+                               placeholder="до" value="@Model.Filter.MaxCurrentMax" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label small fw-semibold">Падение напряжения, В</label>
+                    <div class="input-group input-group-sm">
+                        <input type="number" step="0.01" name="dropoutMin" class="form-control"
+                               placeholder="от" value="@Model.Filter.DropoutMin" />
+                        <input type="number" step="0.01" name="dropoutMax" class="form-control"
+                               placeholder="до" value="@Model.Filter.DropoutMax" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label small fw-semibold">Входное напряжение, В</label>
+                    <div class="input-group input-group-sm">
+                        <input type="number" step="0.01" name="inputVoltageMin" class="form-control"
+                               placeholder="от" value="@Model.Filter.InputVoltageMin" />
+                        <input type="number" step="0.01" name="inputVoltageMax" class="form-control"
+                               placeholder="до" value="@Model.Filter.InputVoltageMax" />
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-funnel-fill"></i> Применить фильтры
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Сбросить</a>
+            </div>
+        </div>
     </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">
+        Страница <strong>@Model.CurrentPage</strong> из <strong>@Model.TotalPages</strong>
+    </span>
 </div>
 
 <!-- Table -->
 <div class="table-responsive">
     <table class="table table-striped table-hover" id="regulatorsTable">
-        <thead class="table-dark">
+        <thead>
             <tr>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.NameSort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.NameSort)">
                         Название <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.OutputVoltageSort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.OutputVoltageSort)">
                         Вых. напряжение, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.MaxCurrentSort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.MaxCurrentSort)">
                         Макс. ток, А <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.DropoutVoltageSort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.DropoutVoltageSort)">
                         Падение, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.InputVoltageMinSort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.InputVoltageMinSort)">
                         Вход min, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.InputVoltageMaxSort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.InputVoltageMaxSort)">
                         Вход max, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@Model.EfficiencySort" asp-route-searchString="@Model.CurrentFilter">
+                    <a asp-action="Index" asp-all-route-data="@Model.BuildRouteValues(Model.EfficiencySort)">
                         КПД, % <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
@@ -127,7 +192,7 @@
 @if (!Model.Regulators.Any())
 {
     <div class="alert alert-info">
-        <i class="bi bi-search"></i> По запросу ничего не найдено.
+        <i class="bi bi-search"></i> По заданным условиям ничего не найдено.
     </div>
 }
 
@@ -139,9 +204,7 @@
             {
                 <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
                     <a class="page-link" asp-action="Index"
-                       asp-route-page="@i"
-                       asp-route-sortOrder="@Model.CurrentSort"
-                       asp-route-searchString="@Model.CurrentFilter">
+                       asp-all-route-data="@Model.BuildRouteValues(Model.Filter.SortOrder, i)">
                         @i
                     </a>
                 </li>

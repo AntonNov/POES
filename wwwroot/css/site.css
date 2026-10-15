@@ -4,14 +4,27 @@ body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
+.table thead th {
+    background-color: var(--bs-secondary-bg);
+    color: var(--bs-body-color);
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
 .table thead a {
-    color: #dee2e6;
+    color: var(--bs-body-color);
+    font-weight: 600;
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     transition: color 0.2s;
 }
 
 .table thead a:hover {
-    color: #6ea8fe;
+    color: var(--bs-primary);
+    text-decoration: underline;
 }
 
 .table tbody tr {
@@ -24,7 +37,7 @@ body {
 
 .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--bs-box-shadow);
 }
 
 .navbar-brand {

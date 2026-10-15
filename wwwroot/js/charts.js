@@ -5,8 +5,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function themeColors() {
         const light = document.documentElement.getAttribute('data-bs-theme') === 'light';
         return {
-            text: light ? '#212529' : '#dee2e6',
-            grid: light ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)',
+            text: light ? '#212529' : '#e9ecef',
+            grid: light ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.18)',
             border: light ? '#ffffff' : '#212529'
         };
     }
@@ -16,6 +16,11 @@ document.addEventListener('DOMContentLoaded', function () {
         charts = [];
 
         const C = themeColors();
+        const tickFont = { size: 12 };
+        const titleFont = { size: 13, weight: '600' };
+        const legendFont = { size: 13, weight: '600' };
+        const tipTitle = { size: 12, weight: '600' };
+        const tipBody = { size: 12 };
 
         // ============ Группировка моделей по семействам ============
         const families = {};
@@ -51,9 +56,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { color: C.text, boxWidth: 14 }
+                        labels: { color: C.text, boxWidth: 14, font: legendFont }
                     },
                     tooltip: {
+                        titleFont: tipTitle,
+                        bodyFont: tipBody,
                         callbacks: {
                             label: function (ctx) {
                                 const fam = famLabels[ctx.dataIndex];
@@ -99,6 +106,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        titleFont: tipTitle,
+                        bodyFont: tipBody,
                         callbacks: {
                             label: function (ctx) {
                                 const bin = bins[ctx.dataIndex];
@@ -112,14 +121,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 scales: {
                     x: {
-                        title: { display: true, text: 'Диапазон выходного напряжения, В', color: C.text },
+                        title: { display: true, text: 'Диапазон выходного напряжения, В', color: C.text, font: titleFont },
                         grid: { color: C.grid },
-                        ticks: { color: C.text }
+                        ticks: { color: C.text, font: tickFont }
                     },
                     y: {
-                        title: { display: true, text: 'Количество моделей', color: C.text },
+                        title: { display: true, text: 'Количество моделей', color: C.text, font: titleFont },
                         grid: { color: C.grid },
-                        ticks: { color: C.text, stepSize: 1 },
+                        ticks: { color: C.text, stepSize: 1, font: tickFont },
                         beginAtZero: true,
                         suggestedMax: 10
                     }
@@ -160,6 +169,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        titleFont: tipTitle,
+                        bodyFont: tipBody,
                         callbacks: {
                             label: function (ctx) {
                                 const fam = famCurRanked[ctx.dataIndex].f;
@@ -171,15 +182,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 scales: {
                     x: {
-                        title: { display: true, text: 'Средний максимальный выходной ток, А', color: C.text },
+                        title: { display: true, text: 'Средний максимальный выходной ток, А', color: C.text, font: titleFont },
                         grid: { color: C.grid },
-                        ticks: { color: C.text },
+                        ticks: { color: C.text, font: tickFont },
                         beginAtZero: true
                     },
                     y: {
-                        title: { display: true, text: 'Семейство', color: C.text },
+                        title: { display: true, text: 'Семейство', color: C.text, font: titleFont },
                         grid: { display: false },
-                        ticks: { color: C.text }
+                        ticks: { color: C.text, font: tickFont }
                     }
                 }
             }
@@ -211,6 +222,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        titleFont: tipTitle,
+                        bodyFont: tipBody,
                         callbacks: {
                             label: function (ctx) {
                                 const d = sorted4[ctx.dataIndex];
@@ -222,15 +235,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 scales: {
                     x: {
                         type: 'linear',
-                        title: { display: true, text: 'Выходное напряжение, В', color: C.text },
+                        title: { display: true, text: 'Выходное напряжение, В', color: C.text, font: titleFont },
                         grid: { color: C.grid },
-                        ticks: { color: C.text },
+                        ticks: { color: C.text, font: tickFont },
                         min: 0
                     },
                     y: {
-                        title: { display: true, text: 'КПД, %', color: C.text },
+                        title: { display: true, text: 'КПД, %', color: C.text, font: titleFont },
                         grid: { color: C.grid },
-                        ticks: { color: C.text },
+                        ticks: { color: C.text, font: tickFont },
                         beginAtZero: true
                     }
                 }

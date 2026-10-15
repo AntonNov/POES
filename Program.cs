@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VoltageRegulatorApp.Data;
+using VoltageRegulatorApp.Hubs;
+using VoltageRegulatorApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,11 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.ModelBinderProviders.Insert(0, new VoltageRegulatorApp.Models.DecimalModelBinderProvider());
 });
+
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IRegulatorExporter, RegulatorExporter>();
+builder.Services.AddSingleton<MonitoringSimulator>();
+builder.Services.AddHostedService<MonitoringBackgroundService>();
 
 var app = builder.Build();
 
@@ -126,5 +133,7 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapHub<MonitoringHub>("/monitoringHub");
 
 app.Run();
