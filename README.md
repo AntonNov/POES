@@ -104,6 +104,7 @@ dotnet ef database update
 
 ```
 POES/
+├── .gitignore
 ├── Controllers/
 │   ├── HomeController.cs
 │   ├── RegulatorsController.cs
