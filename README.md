@@ -141,7 +141,7 @@ POES/
 ├── Views/
 │   ├── _ViewImports.cshtml
 │   ├── _ViewStart.cshtml
-│   ├── Home/       (Index, Privacy)
+│   ├── Home/       (Index, Privacy, Authors)
 │   ├── Regulators/ (Index, Create, Edit, Delete, Details)
 │   ├── Charts/     (Index)
 │   ├── Monitor/    (Index — дашборд реального времени)
