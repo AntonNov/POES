@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VoltageRegulatorApp.Data;
+using VoltageRegulatorApp.Models.ViewModels;
 
 namespace VoltageRegulatorApp.Controllers;
 
@@ -24,16 +25,16 @@ public class ChartsController : Controller
     [Authorize(Roles = "Admin,User")]
     public async Task<IActionResult> GetChartData()
     {
-        var regulators = await _context.LinearRegulators.ToListAsync();
+        var regulators = await _context.LinearRegulators.AsNoTracking().ToListAsync();
 
-        var chartData = regulators.Select(r => new
+        var chartData = regulators.Select(r => new RegulatorChartData
         {
-            r.RegulatorName,
-            r.OutputVoltage,
-            r.MaxOutputCurrent,
-            r.DropoutVoltage,
-            r.InputVoltageMin,
-            r.InputVoltageMax,
+            RegulatorName = r.RegulatorName,
+            OutputVoltage = r.OutputVoltage,
+            MaxOutputCurrent = r.MaxOutputCurrent,
+            DropoutVoltage = r.DropoutVoltage,
+            InputVoltageMin = r.InputVoltageMin,
+            InputVoltageMax = r.InputVoltageMax,
             Efficiency = r.Efficiency
         });
 

@@ -37,17 +37,22 @@ public class AccountController : Controller
         if (ModelState.IsValid)
         {
             var result = await _signInManager.PasswordSignInAsync(
-                model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+                model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
 
             if (result.Succeeded)
             {
                 return RedirectToLocal(returnUrl);
             }
-            else
+
+            if (result.IsLockedOut)
             {
-                ModelState.AddModelError(string.Empty, "Неверный логин или пароль.");
+                ModelState.AddModelError(string.Empty,
+                    "Аккаунт временно заблокирован из-за нескольких неудачных попыток входа. Попробуйте позже.");
                 return View(model);
             }
+
+            ModelState.AddModelError(string.Empty, "Неверный логин или пароль.");
+            return View(model);
         }
 
         return View(model);

@@ -19,6 +19,7 @@
 
 > Примечание: на раннем этапе использовалась MySQL (Pomelo.EntityFrameworkCore.MySql).
 > В финальной версии БД — SQLite, не требующая установки сервера.
+> Схема БД создаётся и обновляется через миграции EF Core (`Migrations/`).
 
 ## Требования
 
@@ -31,6 +32,18 @@
 ```json
 "ConnectionStrings": {
   "DefaultConnection": "Data Source=VoltageRegulators.db"
+}
+```
+
+Демо-аккаунты задаются там же, в секции `SeedData` (можно переопределить через
+переменные окружения, например `SeedData__AdminPassword`, или user-secrets):
+
+```json
+"SeedData": {
+  "AdminEmail": "admin@regulators.com",
+  "AdminPassword": "Admin123!",
+  "UserEmail": "user@regulators.com",
+  "UserPassword": "User123!"
 }
 ```
 
@@ -55,8 +68,15 @@ dotnet run --launch-profile VoltageRegulatorApp-LAN
 все устройства открывают `http://<IP-этого-Mac>:5199` и работают с одной общей базой —
 изменения на одном устройстве сразу видны на остальных.
 
-База данных `VoltageRegulators.db` создаётся и наполняется 36 записями автоматически
-при первом запуске. Заодно создаются роли и демо-аккаунты.
+База данных `VoltageRegulators.db` создаётся миграциями EF Core и наполняется
+36 записями автоматически при первом запуске. Заодно создаются роли и демо-аккаунты.
+
+Обновить схему после изменения моделей:
+
+```bash
+dotnet ef migrations add <ИмяМиграции>
+dotnet ef database update
+```
 
 ## Учётные записи
 
@@ -64,6 +84,9 @@ dotnet run --launch-profile VoltageRegulatorApp-LAN
 |---|---|---|---|
 | **Admin** | `admin@regulators.com` | `Admin123!` | Полный доступ: просмотр, добавление, редактирование, удаление |
 | **User** | `user@regulators.com` | `User123!` | Только просмотр данных |
+
+Логины/пароли можно изменить в секции `SeedData` файла `appsettings.json`
+или переопределить через переменные окружения (см. раздел «Настройка»).
 
 ## Функционал
 
@@ -92,9 +115,14 @@ POES/
 │   ├── ErrorViewModel.cs
 │   └── ViewModels/
 │       ├── RegulatorCreateViewModel.cs
-│       └── RegulatorDetailsViewModel.cs
+│       ├── RegulatorDetailsViewModel.cs
+│       ├── RegulatorIndexViewModel.cs
+│       └── RegulatorChartData.cs
 ├── Data/
-│   └── ApplicationDbContext.cs
+│   ├── ApplicationDbContext.cs
+│   └── SeedOptions.cs
+├── Migrations/
+│   └── ... (миграции EF Core: InitialCreate и последующие)
 ├── Views/
 │   ├── _ViewImports.cshtml
 │   ├── _ViewStart.cshtml
@@ -124,12 +152,13 @@ POES/
 Замечание: `wwwroot/lib/` — это шаблонная вендоренная копия Bootstrap 5.1.0,
 оставшаяся от Visual Studio. Приложение подключает Bootstrap 5.3.2 с CDN,
 поэтому содержимое `lib/` фактически не используется (см. `Views/Shared/_Layout.cshtml`).
-Файлы `Views/Home/Privacy.cshtml`, `wwwroot/js/site.js`,
-`Views/Shared/_Layout.cshtml.css` — тоже остатки шаблона, они не подключены
-ни в одном представлении.
+Файлы `Views/Home/Privacy.cshtml` и `Views/Shared/_Layout.cshtml.css` — остатки
+шаблона, они не подключены ни в одном представлении. А вот `wwwroot/js/site.js`
+используется — переключение тёмной/светлой темы (`_Layout.cshtml`).
 
 ## SQL-скрипт
 
-В файле `seed_data.sql` — альтернативный SQL для создания таблицы и наполнения
-данными (36 записей). Приложение использует `ApplicationDbContext` и `EnsureCreated()`
-для автоматического создания БД при запуске.
+Файл `seed_data.sql` — устаревший SQL для MySQL, приложением **не используется**
+(оставлен для справки/отчёта). Схему и начальные данные (36 записей) задаёт EF Core:
+`HasData` в `Data/ApplicationDbContext.cs` → миграция → БД создаётся автоматически
+при запуске.

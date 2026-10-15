@@ -52,9 +52,12 @@ public class DecimalModelBinder : IModelBinder
             return Task.CompletedTask;
         }
 
-        bindingContext.ModelState.TryAddModelError(
-            bindingContext.ModelName,
-            $"The value '{value}' is not valid for {bindingContext.ModelMetadata.DisplayName}.");
+        var fieldName = bindingContext.ModelMetadata.DisplayName;
+        var message = string.IsNullOrEmpty(fieldName)
+            ? $"Значение «{value}» недопустимо."
+            : $"Значение «{value}» недопустимо для поля «{fieldName}».";
+
+        bindingContext.ModelState.TryAddModelError(bindingContext.ModelName, message);
         bindingContext.Result = ModelBindingResult.Failed();
         return Task.CompletedTask;
     }

@@ -1,4 +1,4 @@
-@model List<VoltageRegulatorApp.Models.LinearRegulator>
+@model VoltageRegulatorApp.Models.ViewModels.RegulatorIndexViewModel
 @{
     ViewData["Title"] = "Стабилизаторы";
 }
@@ -19,13 +19,13 @@
 <div class="row mb-4">
     <div class="col-md-6">
         <form asp-action="Index" method="get">
-            <input type="hidden" name="sortOrder" value="@ViewData["CurrentSort"]" />
+            <input type="hidden" name="sortOrder" value="@Model.CurrentSort" />
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-search"></i></span>
                 <input type="text" name="searchString" class="form-control" placeholder="Поиск по названию..."
-                       value="@ViewData["CurrentFilter"]" />
+                       value="@Model.CurrentFilter" />
                 <button type="submit" class="btn btn-primary">Найти</button>
-                @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+                @if (!string.IsNullOrEmpty(Model.CurrentFilter))
                 {
                     <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
                 }
@@ -51,37 +51,37 @@
         <thead class="table-dark">
             <tr>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["NameSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.NameSort" asp-route-searchString="@Model.CurrentFilter">
                         Название <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["OutputVoltageSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.OutputVoltageSort" asp-route-searchString="@Model.CurrentFilter">
                         Вых. напряжение, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["MaxCurrentSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.MaxCurrentSort" asp-route-searchString="@Model.CurrentFilter">
                         Макс. ток, А <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["DropoutVoltageSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.DropoutVoltageSort" asp-route-searchString="@Model.CurrentFilter">
                         Падение, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["InputVoltageMinSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.InputVoltageMinSort" asp-route-searchString="@Model.CurrentFilter">
                         Вход min, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["InputVoltageMaxSort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.InputVoltageMaxSort" asp-route-searchString="@Model.CurrentFilter">
                         Вход max, В <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
                 <th>
-                    <a asp-action="Index" asp-route-sortOrder="@ViewData["EfficiencySort"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                    <a asp-action="Index" asp-route-sortOrder="@Model.EfficiencySort" asp-route-searchString="@Model.CurrentFilter">
                         КПД, % <i class="bi bi-arrow-down-up"></i>
                     </a>
                 </th>
@@ -89,7 +89,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.Regulators)
             {
                 <tr>
                     <td class="fw-semibold">@item.RegulatorName</td>
@@ -124,24 +124,24 @@
 </div>
 
 <!-- Pagination -->
-@if (!Model.Any())
+@if (!Model.Regulators.Any())
 {
     <div class="alert alert-info">
         <i class="bi bi-search"></i> По запросу ничего не найдено.
     </div>
 }
 
-@if (ViewBag.TotalPages > 1)
+@if (Model.TotalPages > 1)
 {
     <nav>
         <ul class="pagination justify-content-center">
-            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            @for (int i = 1; i <= Model.TotalPages; i++)
             {
-                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
                     <a class="page-link" asp-action="Index"
                        asp-route-page="@i"
-                       asp-route-sortOrder="@ViewData["CurrentSort"]"
-                       asp-route-searchString="@ViewData["CurrentFilter"]">
+                       asp-route-sortOrder="@Model.CurrentSort"
+                       asp-route-searchString="@Model.CurrentFilter">
                         @i
                     </a>
                 </li>

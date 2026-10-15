@@ -8,15 +8,19 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
     options.Password.RequiredLength = 6;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
+
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
 })
-.AddRoles<IdentityRole>()
-.AddEntityFrameworkStores<ApplicationDbContext>();
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -33,13 +37,16 @@ builder.Services.AddControllersWithViews(options =>
 
 var app = builder.Build();
 
+var seedOptions = builder.Configuration.GetSection(SeedOptions.SectionName).Get<SeedOptions>();
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        context.Database.EnsureCreated();
+        await context.Database.MigrateAsync();
 
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
@@ -53,28 +60,55 @@ using (var scope = app.Services.CreateScope())
             }
         }
 
-        string adminEmail = "admin@regulators.com";
-        var adminUser = await userManager.FindByEmailAsync(adminEmail);
-        if (adminUser == null)
+        if (seedOptions == null)
         {
-            adminUser = new IdentityUser { UserName = adminEmail, Email = adminEmail };
-            await userManager.CreateAsync(adminUser, "Admin123!");
-            await userManager.AddToRoleAsync(adminUser, "Admin");
+            logger.LogWarning(
+                "Секция конфигурации '{Section}' не найдена — демо-пользователи не созданы.",
+                SeedOptions.SectionName);
         }
-
-        string userEmail = "user@regulators.com";
-        var basicUser = await userManager.FindByEmailAsync(userEmail);
-        if (basicUser == null)
+        else
         {
-            basicUser = new IdentityUser { UserName = userEmail, Email = userEmail };
-            await userManager.CreateAsync(basicUser, "User123!");
-            await userManager.AddToRoleAsync(basicUser, "User");
+            await EnsureUserAsync(userManager, logger, seedOptions.AdminEmail, seedOptions.AdminPassword, "Admin");
+            await EnsureUserAsync(userManager, logger, seedOptions.UserEmail, seedOptions.UserPassword, "User");
         }
     }
     catch (Exception ex)
     {
-        var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+    }
+}
+
+static async Task EnsureUserAsync(
+    UserManager<IdentityUser> userManager,
+    ILogger logger,
+    string? email,
+    string? password,
+    string role)
+{
+    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+    {
+        logger.LogWarning("Не заданы email/пароль для роли {Role} — пользователь пропущен.", role);
+        return;
+    }
+
+    var user = await userManager.FindByEmailAsync(email);
+    if (user != null)
+    {
+        return;
+    }
+
+    user = new IdentityUser { UserName = email, Email = email };
+    var result = await userManager.CreateAsync(user, password);
+    if (result.Succeeded)
+    {
+        await userManager.AddToRoleAsync(user, role);
+    }
+    else
+    {
+        logger.LogError(
+            "Не удалось создать пользователя {Email}: {Errors}",
+            email,
+            string.Join("; ", result.Errors.Select(e => e.Description)));
     }
 }
 

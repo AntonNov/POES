@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VoltageRegulatorApp.Models;
 
@@ -36,6 +37,7 @@ public class LinearRegulator
     [Display(Name = "Макс. входное напряжение, В")]
     public decimal InputVoltageMax { get; set; }
 
+    [NotMapped]
     [Display(Name = "КПД, %")]
     public decimal Efficiency => OutputVoltage / ((InputVoltageMin + InputVoltageMax) / 2) * 100;
 }

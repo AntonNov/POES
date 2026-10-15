@@ -4,6 +4,8 @@ namespace VoltageRegulatorApp.Models.ViewModels;
 
 public class RegulatorCreateViewModel : IValidatableObject
 {
+    public int Id { get; set; }
+
     [Required(ErrorMessage = "Название модели обязательно")]
     [StringLength(100, ErrorMessage = "Название не должно превышать 100 символов")]
     [Display(Name = "Название модели")]

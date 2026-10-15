@@ -16,25 +16,14 @@ public class RegulatorsController : Controller
         _context = context;
     }
 
+    private const int PageSize = 10;
+
     [Authorize(Roles = "Admin,User")]
     public async Task<IActionResult> Index(string sortOrder, string searchString, int page = 1)
     {
-        ViewData["CurrentSort"] = sortOrder;
-        ViewData["CurrentFilter"] = searchString;
-        ViewData["NameSort"] = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
-        ViewData["OutputVoltageSort"] = sortOrder == "OutputVoltage" ? "OutputVoltage_desc" : "OutputVoltage";
-        ViewData["MaxCurrentSort"] = sortOrder == "MaxCurrent" ? "MaxCurrent_desc" : "MaxCurrent";
-        ViewData["DropoutVoltageSort"] = sortOrder == "DropoutVoltage" ? "DropoutVoltage_desc" : "DropoutVoltage";
-        ViewData["InputVoltageMinSort"] = sortOrder == "InputVoltageMin" ? "InputVoltageMin_desc" : "InputVoltageMin";
-        ViewData["InputVoltageMaxSort"] = sortOrder == "InputVoltageMax" ? "InputVoltageMax_desc" : "InputVoltageMax";
-        ViewData["EfficiencySort"] = sortOrder == "Efficiency" ? "Efficiency_desc" : "Efficiency";
-
-        var regulators = from s in _context.LinearRegulators
-                         select s;
-
         // SQLite не поддерживает сортировку по DECIMAL (хранит как TEXT),
         // поэтому загружаем данные и фильтруем/сортируем в памяти.
-        var list = await regulators.ToListAsync();
+        var list = await _context.LinearRegulators.AsNoTracking().ToListAsync();
 
         if (!string.IsNullOrEmpty(searchString))
         {
@@ -59,16 +48,27 @@ public class RegulatorsController : Controller
             _ => list.OrderBy(s => s.RegulatorName)
         };
 
-        int pageSize = 10;
         int totalItems = sorted.Count();
-        int totalPages = totalItems == 0 ? 1 : (int)Math.Ceiling(totalItems / (double)pageSize);
+        int totalPages = totalItems == 0 ? 1 : (int)Math.Ceiling(totalItems / (double)PageSize);
         page = Math.Clamp(page, 1, totalPages);
-        var items = sorted.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
-        ViewBag.TotalPages = totalPages;
-        ViewBag.CurrentPage = page;
+        var model = new RegulatorIndexViewModel
+        {
+            Regulators = sorted.Skip((page - 1) * PageSize).Take(PageSize).ToList(),
+            CurrentPage = page,
+            TotalPages = totalPages,
+            CurrentSort = sortOrder,
+            CurrentFilter = searchString,
+            NameSort = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "",
+            OutputVoltageSort = sortOrder == "OutputVoltage" ? "OutputVoltage_desc" : "OutputVoltage",
+            MaxCurrentSort = sortOrder == "MaxCurrent" ? "MaxCurrent_desc" : "MaxCurrent",
+            DropoutVoltageSort = sortOrder == "DropoutVoltage" ? "DropoutVoltage_desc" : "DropoutVoltage",
+            InputVoltageMinSort = sortOrder == "InputVoltageMin" ? "InputVoltageMin_desc" : "InputVoltageMin",
+            InputVoltageMaxSort = sortOrder == "InputVoltageMax" ? "InputVoltageMax_desc" : "InputVoltageMax",
+            EfficiencySort = sortOrder == "Efficiency" ? "Efficiency_desc" : "Efficiency"
+        };
 
-        return View(items);
+        return View(model);
     }
 
     [Authorize(Roles = "Admin")]
@@ -107,7 +107,7 @@ public class RegulatorsController : Controller
     {
         if (id == null) return NotFound();
 
-        var regulator = await _context.LinearRegulators.FindAsync(id);
+        var regulator = await _context.LinearRegulators.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
         if (regulator == null) return NotFound();
 
         var viewModel = new RegulatorDetailsViewModel
@@ -135,6 +135,7 @@ public class RegulatorsController : Controller
 
         var viewModel = new RegulatorCreateViewModel
         {
+            Id = regulator.Id,
             RegulatorName = regulator.RegulatorName,
             OutputVoltage = regulator.OutputVoltage,
             MaxOutputCurrent = regulator.MaxOutputCurrent,
@@ -143,7 +144,6 @@ public class RegulatorsController : Controller
             InputVoltageMax = regulator.InputVoltageMax
         };
 
-        ViewBag.Id = regulator.Id;
         return View(viewModel);
     }
 
@@ -166,12 +166,11 @@ public class RegulatorsController : Controller
             regulator.InputVoltageMin = model.InputVoltageMin;
             regulator.InputVoltageMax = model.InputVoltageMax;
 
-            _context.Update(regulator);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Стабилизатор успешно обновлён!";
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.Id = id;
+        model.Id = id;
         return View(model);
     }
 

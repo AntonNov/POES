@@ -1,6 +1,10 @@
 -- =============================================
--- VoltageRegulatorApp - SQL Script
+-- VoltageRegulatorApp - SQL Script (LEGACY)
 -- =============================================
+-- ВНИМАНИЕ: скрипт написан для MySQL и НЕ используется приложением.
+-- Схему БД и начальные данные (36 записей) создаёт EF Core через
+-- миграции + HasData (см. Data/ApplicationDbContext.cs).
+-- Оставлен только для справки/отчёта.
 
 CREATE DATABASE IF NOT EXISTS VoltageRegulators;
 USE VoltageRegulators;
