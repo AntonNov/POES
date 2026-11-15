@@ -1,0 +1,57 @@
+@model VoltageRegulatorApp.Models.ViewModels.RegulatorDetailsViewModel
+
+<h2 class="mb-4">
+    <i class="bi bi-info-circle"></i> @Model.RegulatorName
+</h2>
+
+<div class="row">
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-secondary-subtle">
+            <div class="card-body">
+                <h5 class="card-title text-info">Характеристики</h5>
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted fw-semibold">Название:</td>
+                        <td>@Model.RegulatorName</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Выходное напряжение:</td>
+                        <td>@Model.OutputVoltage.ToString("F2") В</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Макс. выходной ток:</td>
+                        <td>@Model.MaxOutputCurrent.ToString("F2") А</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Падение напряжения:</td>
+                        <td>@Model.DropoutVoltage.ToString("F2") В</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Входное напряжение:</td>
+                        <td>@Model.InputVoltageMin.ToString("F2") — @Model.InputVoltageMax.ToString("F2") В</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">КПД (среднее):</td>
+                        <td>
+                            <span class="@(Model.Efficiency > 50 ? "text-success" : Model.Efficiency > 30 ? "text-warning" : "text-danger") fw-bold">
+                                @Model.Efficiency.ToString("F1")%
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад
+            </a>
+        </div>
+    </div>
+</div>

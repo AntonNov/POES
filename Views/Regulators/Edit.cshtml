@@ -7,6 +7,14 @@
     <i class="bi bi-pencil"></i> Редактирование стабилизатора
 </h2>
 
+<div id="remoteChangeAlert" class="alert alert-warning d-none" role="alert"
+     data-regulator-id="@Model.Id" data-index-url="@Url.Action("Index")">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <strong>Эту запись только что изменили на другом устройстве.</strong>
+    Чтобы не потерять свои правки, откройте
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="alert-link" id="remoteChangeReload">актуальную версию</a>.
+</div>
+
 <div class="row">
     <div class="col-md-8 col-lg-6">
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
@@ -82,4 +90,6 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.0/dist/browser/signalr.min.js"></script>
+    <script src="~/js/live-updates.js"></script>
 }

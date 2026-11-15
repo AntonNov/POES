@@ -267,6 +267,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Справочник изменили (в том числе с другого устройства) — перестраиваем графики.
+    window.addEventListener('regulators:changed', loadChartData);
+
     loadChartData();
 });
 

@@ -1,10 +1,20 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VoltageRegulatorApp.Data;
 using VoltageRegulatorApp.Hubs;
 using VoltageRegulatorApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Числа во всём приложении (в том числе value у <input>) форматируем и разбираем
+// с точкой в качестве десятичного разделителя. Иначе при системной локали с запятой
+// (ru-RU, be-BY и т. п.) в поля редактирования попадают значения вида «1,25»:
+// браузер считает их невалидными, а клиентская валидация jQuery не пропускает форму.
+var invariantCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentCulture = invariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = invariantCulture;
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -125,6 +135,17 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Культура запроса всегда InvariantCulture — независимо от заголовка Accept-Language
+// и системной локали машины, на которой запущено приложение.
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(invariantCulture),
+    SupportedCultures = new List<CultureInfo> { invariantCulture },
+    SupportedUICultures = new List<CultureInfo> { invariantCulture }
+};
+localizationOptions.RequestCultureProviders.Clear();
+
+app.UseRequestLocalization(localizationOptions);
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
@@ -135,5 +156,6 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapHub<MonitoringHub>("/monitoringHub");
+app.MapHub<RegulatorsHub>("/regulatorsHub");
 
 app.Run();

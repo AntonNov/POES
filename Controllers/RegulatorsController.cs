@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using VoltageRegulatorApp.Data;
+using VoltageRegulatorApp.Hubs;
 using VoltageRegulatorApp.Models;
 using VoltageRegulatorApp.Models.ViewModels;
 using VoltageRegulatorApp.Services;
@@ -10,13 +12,45 @@ namespace VoltageRegulatorApp.Controllers;
 
 public class RegulatorsController : Controller
 {
+    private const string RegulatorsChangedEvent = "RegulatorsChanged";
+
     private readonly ApplicationDbContext _context;
     private readonly IRegulatorExporter _exporter;
+    private readonly IHubContext<RegulatorsHub> _hubContext;
+    private readonly ILogger<RegulatorsController> _logger;
 
-    public RegulatorsController(ApplicationDbContext context, IRegulatorExporter exporter)
+    public RegulatorsController(
+        ApplicationDbContext context,
+        IRegulatorExporter exporter,
+        IHubContext<RegulatorsHub> hubContext,
+        ILogger<RegulatorsController> logger)
     {
         _context = context;
         _exporter = exporter;
+        _hubContext = hubContext;
+        _logger = logger;
+    }
+
+    private bool IsLivePartialRequest =>
+        string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
+
+    private IActionResult LivePartial(string viewName, object model)
+    {
+        Response.Headers["X-Live-Partial"] = "1";
+        return PartialView(viewName, model);
+    }
+
+    private async Task NotifyChangedAsync(string action, int id)
+    {
+        try
+        {
+            await _hubContext.Clients.All.SendAsync(RegulatorsChangedEvent, new { action, id });
+        }
+        catch (Exception ex)
+        {
+            // Справочник уже сохранён — сбой оповещения не должен ломать ответ пользователю.
+            _logger.LogWarning(ex, "Не удалось разослать событие об изменении стабилизатора {Id}", id);
+        }
     }
 
     private const int PageSize = 10;
@@ -50,6 +84,11 @@ public class RegulatorsController : Controller
             InputVoltageMaxSort = sortOrder == "InputVoltageMax" ? "InputVoltageMax_desc" : "InputVoltageMax",
             EfficiencySort = sortOrder == "Efficiency" ? "Efficiency_desc" : "Efficiency"
         };
+
+        if (IsLivePartialRequest)
+        {
+            return LivePartial("_IndexResults", model);
+        }
 
         return View(model);
     }
@@ -142,6 +181,7 @@ public class RegulatorsController : Controller
 
             _context.LinearRegulators.Add(regulator);
             await _context.SaveChangesAsync();
+            await NotifyChangedAsync("created", regulator.Id);
             TempData["SuccessMessage"] = "Стабилизатор успешно добавлен!";
             return RedirectToAction(nameof(Index));
         }
@@ -167,6 +207,11 @@ public class RegulatorsController : Controller
             InputVoltageMax = regulator.InputVoltageMax,
             Efficiency = regulator.Efficiency
         };
+
+        if (IsLivePartialRequest)
+        {
+            return LivePartial("_DetailsCard", viewModel);
+        }
 
         return View(viewModel);
     }
@@ -213,6 +258,7 @@ public class RegulatorsController : Controller
             regulator.InputVoltageMax = model.InputVoltageMax;
 
             await _context.SaveChangesAsync();
+            await NotifyChangedAsync("updated", regulator.Id);
             TempData["SuccessMessage"] = "Стабилизатор успешно обновлён!";
             return RedirectToAction(nameof(Index));
         }
@@ -253,6 +299,7 @@ public class RegulatorsController : Controller
         {
             _context.LinearRegulators.Remove(regulator);
             await _context.SaveChangesAsync();
+            await NotifyChangedAsync("deleted", id);
             TempData["SuccessMessage"] = "Стабилизатор успешно удалён!";
         }
         return RedirectToAction(nameof(Index));

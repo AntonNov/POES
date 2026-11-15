@@ -90,3 +90,17 @@ body {
 canvas {
     max-height: 300px;
 }
+
+/* Подсветка строки, обновившейся по SignalR */
+@keyframes liveUpdated {
+    from {
+        background-color: rgba(255, 193, 7, 0.45);
+    }
+    to {
+        background-color: transparent;
+    }
+}
+
+#regulatorsTable tr.live-updated > td {
+    animation: liveUpdated 2.2s ease-out;
+}

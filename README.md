@@ -14,7 +14,7 @@
 | **Bootstrap 5.3** | Адаптивная стилизация, тёмная тема |
 | **Bootstrap Icons** | Иконки кнопок |
 | **Chart.js** | Графики (doughnut, bar, line) |
-| **SignalR** | Дашборд мониторинга в реальном времени (имитация датчиков) |
+| **SignalR** | Дашборд мониторинга и автообновление справочника на всех устройствах |
 | **ClosedXML** | Экспорт данных в Excel (.xlsx) |
 | **JavaScript (ES6)** | Загрузка данных через `fetch`, графики, SignalR-клиент (`wwwroot/js/`) |
 | **Razor Views (.cshtml)** | Шаблоны страниц, DataAnnotations-валидация |
@@ -100,6 +100,8 @@ dotnet ef database update
   - КПД в зависимости от выходного напряжения (точечная + линия)
 - Фильтрация по нескольким параметрам одновременно (диапазоны Uвых, тока, падения, входа) + поиск и сортировка
 - Экспорт отфильтрованного списка в **CSV** и **Excel (.xlsx)**
+- Автообновление каталога, деталей и графиков через SignalR: изменения, сделанные
+  с другого устройства, появляются без ручной перезагрузки страницы
 - Дашборд **мониторинга в реальном времени** (SignalR) — имитация датчиков, KPI, живой график, оповещения при выходе за норму — `/Monitor`
 - Добавление / редактирование / удаление записей (только Admin)
 - Валидация данных (диапазоны: напряжение 1.2–24 В, ток 0.1–5 А, падение 0.2–2 В, вход 3–36 В; + проверка Uвх.min ≤ Uвх.max)
@@ -117,7 +119,8 @@ POES/
 │   ├── MonitorController.cs
 │   └── AccountController.cs
 ├── Hubs/
-│   └── MonitoringHub.cs
+│   ├── MonitoringHub.cs
+│   └── RegulatorsHub.cs              (оповещения об изменениях справочника)
 ├── Services/
 │   ├── RegulatorExporter.cs          (экспорт CSV / Excel)
 │   ├── MonitoringSimulator.cs        (имитация датчиков)
@@ -142,14 +145,14 @@ POES/
 │   ├── _ViewImports.cshtml
 │   ├── _ViewStart.cshtml
 │   ├── Home/       (Index, Privacy, Authors)
-│   ├── Regulators/ (Index, Create, Edit, Delete, Details)
+│   ├── Regulators/ (Index, Create, Edit, Delete, Details + partials)
 │   ├── Charts/     (Index)
 │   ├── Monitor/    (Index — дашборд реального времени)
 │   ├── Account/    (Login, Register, AccessDenied)
 │   └── Shared/     (_Layout, _LoginPartial, Error, _ValidationScriptsPartial, _Layout.cshtml.css)
 ├── wwwroot/
 │   ├── css/site.css
-│   ├── js/         (charts.js, monitor.js, site.js)
+│   ├── js/         (charts.js, monitor.js, live-updates.js, site.js)
 │   ├── images/     (avatar1.jpg, avatar2.jpeg — фото авторов)
 │   ├── lib/        (bootstrap 5.1.0, jquery 3.6.0, jquery-validation,
 │   │                jquery-validation-unobtrusive — вендоренные библиотеки)

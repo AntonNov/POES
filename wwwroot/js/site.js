@@ -1,4 +1,4 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 // for details on configuring this project to bundle and minify static web assets.
 
 (function () {
@@ -28,3 +28,17 @@
         });
     }
 })();
+
+// Сервер принимает десятичную запятую (см. DecimalModelBinder), поэтому клиентская
+// валидация jQuery тоже должна её пропускать — иначе форма редактирования блокируется.
+document.addEventListener('DOMContentLoaded', function () {
+    if (!window.jQuery || !window.jQuery.validator) {
+        return;
+    }
+
+    const numberMethod = window.jQuery.validator.methods.number;
+    window.jQuery.validator.methods.number = function (value, element) {
+        const normalized = String(value).replace(',', '.');
+        return numberMethod.call(this, normalized, element);
+    };
+});
